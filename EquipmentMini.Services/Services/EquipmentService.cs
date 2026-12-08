@@ -1,11 +1,7 @@
-﻿using EquipmentMini.Contexts;
-using EquipmentMini.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using EquipmentMini.Services.Interfaces;
+﻿
 using EquipmentMini.Contexts;
 using EquipmentMini.Entities;
+using EquipmentMini.Services.DTOs.Equipment;
 using EquipmentMini.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,7 +16,7 @@ namespace EquipmentMini.Services.Services
             _context = context;
         }
 
-        public async Task<List<Equipment>> GetAllAsync(string? searchString)
+        public async Task<List<EquipmentListDto>> GetAllAsync(string? searchString)
         {
             IQueryable<Equipment> equipment = _context.Equipment;
 
@@ -34,7 +30,17 @@ namespace EquipmentMini.Services.Services
                     e.Condition.Name.Contains(searchString));
             }
 
-            return await EntityFrameworkQueryableExtensions.ToListAsync(equipment);
+            return await equipment
+                .Select(e => new EquipmentListDto
+                {
+                    Id = e.Id,
+                    Name = e.Name,
+                    InventoryNumber = e.InventoryNumber,
+                    CategoryName = e.Category.Name,
+                    RoomName = e.Room.Name,
+                    ConditionName = e.Condition.Name
+                })
+                .ToListAsync();
         }
 
         public async Task<Equipment?> GetByIdAsync(int id)

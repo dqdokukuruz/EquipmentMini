@@ -1,10 +1,12 @@
-﻿using EquipmentMini.Entities;
+﻿
+using EquipmentMini.Entities;
+using EquipmentMini.Services.DTOs.Equipment;
 
 namespace EquipmentMini.Services.Interfaces
 {
     public interface IEquipmentService
     {
-        Task<List<Equipment>> GetAllAsync(string? searchString);
+        Task<List<EquipmentListDto>> GetAllAsync(string? searchString);
 
         Task<Equipment?> GetByIdAsync(int id);
 

@@ -1,4 +1,4 @@
-﻿
+﻿using EquipmentMini.Web.ViewModels.Equipment;
 using EquipmentMini.Entities;
 using EquipmentMini.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -18,9 +18,14 @@ namespace EquipmentMiniWeb.Controllers
         {
             var equipment = await _equipmentService.GetAllAsync(searchString);
 
+            var viewModel = new EquipmentIndexViewModel
+            {
+                Equipment = equipment
+            };
+
             ViewData["CurrentFilter"] = searchString;
 
-            return View(equipment);
+            return View(viewModel);
         }
 
         public IActionResult Create()
