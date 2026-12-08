@@ -1,7 +1,14 @@
-﻿using EquipmentMini.Web.ViewModels.Equipment;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+
+using EquipmentMini.Web.ViewModels.Equipment;
 using EquipmentMini.Entities;
 using EquipmentMini.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using AutoMapper;
+using EquipmentMini.Web.ViewModels.Equipment.Create;
+using EquipmentMini.Services.DTOs.Equipment;
+
+
 
 namespace EquipmentMiniWeb.Controllers
 {
@@ -9,9 +16,36 @@ namespace EquipmentMiniWeb.Controllers
     {
         private readonly IEquipmentService _equipmentService;
 
-        public EquipmentController(IEquipmentService equipmentService)
+        private readonly IMapper _mapper;
+
+        public EquipmentController(IEquipmentService equipmentService,IMapper mapper)
         {
             _equipmentService = equipmentService;
+            _mapper = mapper;
+        }
+
+        private async Task PopulateDropdowns(EquipmentCreateViewModel model)
+        {
+            model.Categories = (await _equipmentService.GetCategoriesAsync())
+                .Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = c.Name
+                });
+
+            model.Rooms = (await _equipmentService.GetRoomsAsync())
+                .Select(r => new SelectListItem
+                {
+                    Value = r.Id.ToString(),
+                    Text = r.Name
+                });
+
+            model.Conditions = (await _equipmentService.GetConditionsAsync())
+                .Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = c.Name
+                });
         }
 
         public async Task<IActionResult> Index(string searchString)
@@ -28,22 +62,43 @@ namespace EquipmentMiniWeb.Controllers
             return View(viewModel);
         }
 
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            return View();
+            var model = new EquipmentCreateViewModel();
+
+            await PopulateDropdowns(model);
+
+            await PopulateDropdowns(model);
+
+            return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Equipment equipment)
+        public async Task<IActionResult> Create(EquipmentCreateViewModel model)
         {
             if (ModelState.IsValid)
             {
-                await _equipmentService.CreateAsync(equipment);
+                bool exists = await _equipmentService
+                    .InventoryNumberExistsAsync(model.InventoryNumber);
+
+                if (exists)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.InventoryNumber),
+                        "Този инвентарен номер вече съществува.");
+
+                    return View(model);
+                }
+
+                var equipmentDto = _mapper.Map<EquipmentCreateDto>(model);
+
+                await _equipmentService.CreateAsync(equipmentDto);
+
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(equipment);
+            return View(model);
         }
 
         public async Task<IActionResult> Edit(int? id)

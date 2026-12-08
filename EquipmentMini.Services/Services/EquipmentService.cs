@@ -54,6 +54,21 @@ namespace EquipmentMini.Services.Services
             await _context.SaveChangesAsync();
         }
 
+        public async Task CreateAsync(EquipmentCreateDto equipmentDto)
+        {
+            var equipment = new Equipment
+            {
+                Name = equipmentDto.Name,
+                InventoryNumber = equipmentDto.InventoryNumber,
+                CategoryId = equipmentDto.CategoryId,
+                RoomId = equipmentDto.RoomId,
+                ConditionId = equipmentDto.ConditionId
+            };
+
+            _context.Equipment.Add(equipment);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task UpdateAsync(Equipment equipment)
         {
             _context.Equipment.Update(equipment);
@@ -69,6 +84,26 @@ namespace EquipmentMini.Services.Services
                 _context.Equipment.Remove(equipment);
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task<bool> InventoryNumberExistsAsync(string inventoryNumber)
+        {
+            return await _context.Equipment.AnyAsync(e => e.InventoryNumber == inventoryNumber);
+        }
+
+        public async Task<List<Category>> GetCategoriesAsync()
+        {
+            return await _context.Categories.ToListAsync();
+        }
+
+        public async Task<List<Room>> GetRoomsAsync()
+        {
+            return await _context.Rooms.ToListAsync();
+        }
+
+        public async Task<List<Condition>> GetConditionsAsync()
+        {
+            return await _context.Conditions.ToListAsync();
         }
     }
 }

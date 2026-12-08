@@ -1,4 +1,4 @@
-﻿@model EquipmentMini.Entities.Equipment
+﻿@model EquipmentMini.Web.ViewModels.Equipment.Create.EquipmentCreateViewModel
 
 @{
     ViewData["Title"] = "Добавяне на оборудване";
@@ -10,35 +10,45 @@
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
     <div class="mb-3">
-        <label asp-for="Name" class="form-label">Име</label>
+        <label asp-for="Name" class="form-label"></label>
         <input asp-for="Name" class="form-control" />
         <span asp-validation-for="Name" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="InventoryNumber" class="form-label">Инвентарен номер</label>
+        <label asp-for="InventoryNumber" class="form-label"></label>
         <input asp-for="InventoryNumber" class="form-control" />
         <span asp-validation-for="InventoryNumber" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Category" class="form-label">Категория</label>
-        <input asp-for="Category" class="form-control" />
-        <span asp-validation-for="Category" class="text-danger"></span>
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+            <option value="0">Избери категория</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Room" class="form-label">Стая</label>
-        <input asp-for="Room" class="form-control" />
-        <span asp-validation-for="Room" class="text-danger"></span>
+        <label asp-for="RoomId" class="form-label"></label>
+        <select asp-for="RoomId" asp-items="Model.Rooms" class="form-select">
+            <option value="0">Избери стая</option>
+        </select>
+        <span asp-validation-for="RoomId" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Condition" class="form-label">Състояние</label>
-        <input asp-for="Condition" class="form-control" />
-        <span asp-validation-for="Condition" class="text-danger"></span>
+        <label asp-for="ConditionId" class="form-label"></label>
+        <select asp-for="ConditionId" asp-items="Model.Conditions" class="form-select">
+            <option value="0">Избери състояние</option>
+        </select>
+        <span asp-validation-for="ConditionId" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-primary">Добави</button>
     <a asp-action="Index" class="btn btn-secondary">Назад</a>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

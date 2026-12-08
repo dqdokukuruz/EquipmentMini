@@ -12,8 +12,18 @@ namespace EquipmentMini.Services.Interfaces
 
         Task CreateAsync(Equipment equipment);
 
+        Task<bool> InventoryNumberExistsAsync(string inventoryNumber);
+
         Task UpdateAsync(Equipment equipment);
 
         Task DeleteAsync(int id);
+
+        Task CreateAsync(EquipmentCreateDto equipmentDto);
+
+        Task<List<Category>> GetCategoriesAsync();
+
+        Task<List<Room>> GetRoomsAsync();
+
+        Task<List<Condition>> GetConditionsAsync();
     }
 }
